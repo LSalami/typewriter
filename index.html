@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Macchina da Scrivere</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #2c1810 0%, #1a0f0a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: 'Special Elite', cursive;
+        }
+
+        h1 {
+            color: #d4a574;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            letter-spacing: 3px;
+        }
+
+        .typewriter-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .paper {
+            background: linear-gradient(to bottom, #f5f0e6 0%, #ebe5d5 100%);
+            border-radius: 5px;
+            padding: 60px 80px;
+            min-height: 500px;
+            box-shadow:
+                0 0 0 1px rgba(0, 0, 0, 0.1),
+                0 10px 30px rgba(0, 0, 0, 0.4),
+                inset 0 0 100px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .paper::before {
+            content: '';
+            position: absolute;
+            left: 70px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: rgba(255, 100, 100, 0.3);
+        }
+
+        .paper::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                transparent,
+                transparent 31px,
+                rgba(0, 0, 0, 0.05) 31px,
+                rgba(0, 0, 0, 0.05) 32px
+            );
+            pointer-events: none;
+        }
+
+        #text-output {
+            font-family: 'Special Elite', cursive;
+            font-size: 1.2rem;
+            line-height: 32px;
+            color: #1a1a1a;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            min-height: 380px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background: #1a1a1a;
+            animation: blink 0.8s infinite;
+            vertical-align: text-bottom;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            font-family: 'Special Elite', cursive;
+            font-size: 1rem;
+            padding: 12px 25px;
+            background: linear-gradient(to bottom, #8b7355 0%, #6b5344 100%);
+            border: none;
+            border-radius: 5px;
+            color: #f5f0e6;
+            cursor: pointer;
+            box-shadow:
+                0 4px 8px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background: linear-gradient(to bottom, #9b8365 0%, #7b6354 100%);
+            transform: translateY(-2px);
+            box-shadow:
+                0 6px 12px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        button:active {
+            transform: translateY(1px);
+            box-shadow:
+                0 2px 4px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .input-area {
+            margin-top: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            font-family: 'Special Elite', cursive;
+            font-size: 1rem;
+            padding: 20px;
+            background: #f5f0e6;
+            border: 3px solid #6b5344;
+            border-radius: 5px;
+            resize: vertical;
+            color: #1a1a1a;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #8b7355;
+            box-shadow: 0 0 10px rgba(139, 115, 85, 0.3);
+        }
+
+        textarea::placeholder {
+            color: #888;
+        }
+
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+            color: #d4a574;
+        }
+
+        .speed-control label {
+            font-size: 1rem;
+        }
+
+        .speed-control input[type="range"] {
+            width: 150px;
+            accent-color: #8b7355;
+        }
+
+        .sound-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #d4a574;
+        }
+
+        .sound-toggle input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #8b7355;
+        }
+
+        .ink-splatter {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: splatter 0.3s ease-out forwards;
+        }
+
+        @keyframes splatter {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 0.3;
+            }
+        }
+
+        .carriage-return {
+            animation: carriageReturn 0.3s ease-out;
+        }
+
+        @keyframes carriageReturn {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(-20px); }
+            100% { transform: translateX(0); }
+        }
+
+        footer {
+            margin-top: 30px;
+            color: #6b5344;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Macchina da Scrivere</h1>
+
+    <div class="typewriter-container">
+        <div class="paper">
+            <div id="text-output"><span class="cursor"></span></div>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <textarea id="text-input" placeholder="Scrivi il tuo testo qui..."></textarea>
+    </div>
+
+    <div class="controls">
+        <button id="start-btn">Scrivi</button>
+        <button id="stop-btn" disabled>Stop</button>
+        <button id="clear-btn">Cancella</button>
+
+        <div class="sound-toggle">
+            <input type="checkbox" id="sound-toggle" checked>
+            <label for="sound-toggle">Suono</label>
+        </div>
+    </div>
+
+    <div class="speed-control">
+        <label for="speed">Velocita:</label>
+        <input type="range" id="speed" min="50" max="300" value="120">
+        <span id="speed-value">120ms</span>
+    </div>
+
+    <footer>
+        Premi i tasti per scrivere direttamente sulla pagina
+    </footer>
+
+    <script>
+        // Suoni reali della macchina da scrivere (CC0 - BigSoundBank.com)
+        // Crediti: Joseph SARDIN - Hermes Precisa 305 typewriter
+        // Usa Web Audio API per latenza minima
+
+        let audioCtx = null;
+        const audioBuffers = { key: null, space: null, bell: null };
+
+        // Inizializza Audio Context
+        function initAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Carica un file audio come buffer
+        async function loadAudioBuffer(url) {
+            const response = await fetch(url);
+            const arrayBuffer = await response.arrayBuffer();
+            return await audioCtx.decodeAudioData(arrayBuffer);
+        }
+
+        // Carica tutti i suoni
+        async function loadSounds() {
+            try {
+                initAudioContext();
+                const [keyBuf, spaceBuf, bellBuf] = await Promise.all([
+                    loadAudioBuffer('sounds/key.mp3'),
+                    loadAudioBuffer('sounds/space.mp3'),
+                    loadAudioBuffer('sounds/bell.mp3')
+                ]);
+                audioBuffers.key = keyBuf;
+                audioBuffers.space = spaceBuf;
+                audioBuffers.bell = bellBuf;
+                console.log('Suoni caricati!');
+            } catch (e) {
+                console.error('Errore caricamento suoni:', e);
+            }
+        }
+
+        // Riproduce un buffer (latenza zero)
+        function playBuffer(buffer, volume = 0.7) {
+            if (!document.getElementById('sound-toggle').checked) return;
+            if (!buffer || !audioCtx) return;
+
+            const source = audioCtx.createBufferSource();
+            source.buffer = buffer;
+            source.playbackRate.value = 0.95 + Math.random() * 0.1;
+
+            const gain = audioCtx.createGain();
+            gain.gain.value = volume;
+
+            source.connect(gain);
+            gain.connect(audioCtx.destination);
+            source.start(0);
+        }
+
+        function playKeySound() {
+            playBuffer(audioBuffers.key, 0.7);
+        }
+
+        function playCarriageReturnSound() {
+            playBuffer(audioBuffers.bell, 0.5);
+        }
+
+        function playSpaceSound() {
+            playBuffer(audioBuffers.space, 0.7);
+        }
+
+        // Carica suoni al primo click
+        document.addEventListener('click', () => {
+            if (!audioCtx) loadSounds();
+        }, { once: true });
+
+        // Elementi DOM
+        const textOutput = document.getElementById('text-output');
+        const textInput = document.getElementById('text-input');
+        const startBtn = document.getElementById('start-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const speedSlider = document.getElementById('speed');
+        const speedValue = document.getElementById('speed-value');
+
+        let isTyping = false;
+        let typingInterval = null;
+        let currentText = '';
+
+        // Aggiorna visualizzazione velocita
+        speedSlider.addEventListener('input', () => {
+            speedValue.textContent = `${speedSlider.value}ms`;
+        });
+
+        // Elemento riutilizzabile per misurare il testo (ottimizzazione)
+        const measureSpan = document.createElement('span');
+        measureSpan.style.cssText = 'visibility:hidden;position:absolute;white-space:pre;pointer-events:none;';
+        document.body.appendChild(measureSpan);
+
+        // Cache per la larghezza massima (ricalcolata solo al resize)
+        let cachedMaxWidth = 0;
+        function updateMaxWidth() {
+            const paper = document.querySelector('.paper');
+            const style = getComputedStyle(paper);
+            cachedMaxWidth = paper.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        }
+        updateMaxWidth();
+        window.addEventListener('resize', updateMaxWidth);
+
+        // Controlla se serve andare a capo (ottimizzato)
+        function needsLineBreak(nextChar) {
+            // Trova il testo della riga corrente
+            const lastNewline = currentText.lastIndexOf('\n');
+            const currentLine = lastNewline === -1 ? currentText : currentText.slice(lastNewline + 1);
+
+            // Misura la riga corrente + il nuovo carattere
+            measureSpan.style.font = getComputedStyle(textOutput).font;
+            measureSpan.textContent = currentLine + nextChar;
+            const totalWidth = measureSpan.offsetWidth;
+
+            // Margine di sicurezza di 20px
+            return totalWidth > (cachedMaxWidth - 20);
+        }
+
+        // Funzione per aggiungere un carattere
+        function addCharacter(char) {
+            const cursor = textOutput.querySelector('.cursor');
+
+            // Controlla se serve andare a capo automaticamente
+            if (char !== '\n' && needsLineBreak(char)) {
+                // Inserisci prima un ritorno a capo (sincrono)
+                playCarriageReturnSound();
+
+                currentText += '\n';
+
+                if (cursor) cursor.remove();
+                textOutput.appendChild(document.createTextNode('\n'));
+            }
+
+            // Suono appropriato
+            if (char === '\n') {
+                playCarriageReturnSound();
+            } else if (char === ' ') {
+                playSpaceSound();
+            } else {
+                playKeySound();
+            }
+
+            currentText += char;
+
+            // Rimuovi il cursore temporaneamente
+            const currentCursor = textOutput.querySelector('.cursor');
+            if (currentCursor) currentCursor.remove();
+
+            // Aggiungi il carattere
+            textOutput.appendChild(document.createTextNode(char));
+
+            // Riaggiungi il cursore
+            const newCursor = document.createElement('span');
+            newCursor.className = 'cursor';
+            textOutput.appendChild(newCursor);
+
+            // Effetto macchia d'inchiostro casuale
+            if (Math.random() < 0.03 && char !== ' ' && char !== '\n') {
+                createInkSplatter();
+            }
+        }
+
+        // Crea macchia d'inchiostro casuale
+        function createInkSplatter() {
+            const paper = document.querySelector('.paper');
+            const splatter = document.createElement('div');
+            splatter.className = 'ink-splatter';
+            splatter.style.left = `${Math.random() * 80 + 10}%`;
+            splatter.style.top = `${Math.random() * 80 + 10}%`;
+            paper.appendChild(splatter);
+
+            setTimeout(() => splatter.remove(), 5000);
+        }
+
+        // Scrivi testo automaticamente
+        function startTyping() {
+            const text = textInput.value;
+            if (!text) return;
+
+            isTyping = true;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            textInput.disabled = true;
+
+            let index = 0;
+
+            function typeNext() {
+                if (index < text.length && isTyping) {
+                    addCharacter(text[index]);
+                    index++;
+
+                    // Variazione casuale nella velocita per sembrare piu naturale
+                    const baseSpeed = parseInt(speedSlider.value);
+                    const variation = Math.random() * 40 - 20;
+                    const delay = Math.max(50, baseSpeed + variation);
+
+                    typingInterval = setTimeout(typeNext, delay);
+                } else {
+                    stopTyping();
+                }
+            }
+
+            typeNext();
+        }
+
+        // Ferma la scrittura
+        function stopTyping() {
+            isTyping = false;
+            clearTimeout(typingInterval);
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            textInput.disabled = false;
+        }
+
+        // Cancella tutto
+        function clearText() {
+            stopTyping();
+            currentText = '';
+            textOutput.innerHTML = '<span class="cursor"></span>';
+        }
+
+        // Event listeners per i pulsanti
+        startBtn.addEventListener('click', startTyping);
+        stopBtn.addEventListener('click', stopTyping);
+        clearBtn.addEventListener('click', clearText);
+
+        // Scrittura diretta con la tastiera
+        document.addEventListener('keydown', (e) => {
+            // Ignora se si sta scrivendo nella textarea
+            if (document.activeElement === textInput) return;
+
+            // Ignora tasti speciali tranne Enter e Backspace
+            if (e.key.length > 1 && e.key !== 'Enter' && e.key !== 'Backspace') return;
+
+            e.preventDefault();
+
+            if (e.key === 'Backspace') {
+                // Rimuovi l'ultimo carattere
+                if (currentText.length > 0) {
+                    currentText = currentText.slice(0, -1);
+                    const cursor = textOutput.querySelector('.cursor');
+                    if (cursor && cursor.previousSibling) {
+                        cursor.previousSibling.remove();
+                    }
+                    playKeySound();
+                }
+            } else if (e.key === 'Enter') {
+                addCharacter('\n');
+            } else {
+                addCharacter(e.key);
+            }
+        });
+
+        // Click sulla pagina per iniziare a scrivere
+        document.querySelector('.paper').addEventListener('click', () => {
+            textInput.blur();
+        });
+    </script>
+</body>
+</html>
